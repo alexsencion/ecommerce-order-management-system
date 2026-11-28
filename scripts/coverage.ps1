@@ -31,7 +31,7 @@ $testProjects = @(
 $exitCode = 0
 Push-Location $root
 try {
-    # 1. Clean — otherwise old coverage files get merged into the new report
+    # 1. Clean - otherwise old coverage files get merged into the new report
     foreach ($dir in @($results, $report)) {
         if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
     }
@@ -41,7 +41,8 @@ try {
 
     # 2. Test with coverage
     foreach ($project in $testProjects) {
-        Write-Host "`n▶ Testing $project" -ForegroundColor Cyan
+        Write-Host ""
+        Write-Host ">> Testing $project" -ForegroundColor Cyan
         dotnet test $project `
             --configuration Release `
             --settings $settings `
@@ -62,25 +63,27 @@ try {
     $line    = [double] $summary.linecoverage
     $branch  = $summary.branchcoverage
 
-    Write-Host ''
+    Write-Host ""
     Get-Content (Join-Path $report 'Summary.txt') | Select-Object -First 16 | Write-Host
-    Write-Host ''
+    Write-Host ""
     Write-Host "Line coverage:   $line%   (threshold $Threshold%)"
     Write-Host "Branch coverage: $branch%   (reported, not enforced)"
     Write-Host "Report:          $(Join-Path $report 'index.html')"
+    Write-Host ""
 
     if ($line -lt $Threshold) {
-        Write-Host "`n✖ Line coverage $line% is below $Threshold%." -ForegroundColor Red
+        Write-Host "FAIL: line coverage $line% is below $Threshold%." -ForegroundColor Red
         $exitCode = 1
     }
     else {
-        Write-Host "`n✔ Coverage gate passed." -ForegroundColor Green
+        Write-Host "PASS: coverage gate passed." -ForegroundColor Green
     }
 
     if ($Open) { Invoke-Item (Join-Path $report 'index.html') }
 }
 catch {
-    Write-Host "`n✖ $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host ""
+    Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red
     $exitCode = 1
 }
 finally {
