@@ -6,6 +6,7 @@ using ECommerce.Domain.Common;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
 using ECommerce.Domain.Interfaces.Repositories;
+using ECommerce.Domain.Queries;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -172,35 +173,27 @@ namespace ECommerce.Application.Services
 
         public async Task<Result<PagedResponse<OrderResponse>>> GetAllAsync(OrderQueryParams query)
         {
-            var orders = await _uow.Orders.GetAllAsync();
+            if (query.From.HasValue && query.To.HasValue && query.From > query.To)
+                return Result<PagedResponse<OrderResponse>>.Failure(
+                    "'from' must be on or before to'.");
 
-            if (query.CustomerId.HasValue)
-                orders = orders.Where(o => o.CustomerId == query.CustomerId.Value);
+            var page = Math.Max(query.Page, 1);
+            var pageSize = query.ClampedPageSize;
 
-            if (query.Status.HasValue)
-                orders = orders.Where(o => o.Status == query.Status.Value);
-
-            if (query.From.HasValue)
-                orders = orders.Where(o => o.CreatedAt == query.From.Value);
-
-            if (query.To.HasValue)
-                orders = orders.Where(o => o.CreatedAt == query.To.Value);
-
-            var totalCount = orders.Count();
-            var pagedSize = query.ClampedPageSize;
-
-            var paged = orders
-                .OrderByDescending(o => o.CreatedAt)
-                .Skip((query.Page - 1) * pagedSize)
-                .Take(pagedSize)
-                .ToList();
+            var result = await _uow.Orders.SearchAsync(new OrderSearchCriteria(
+                query.CustomerId,
+                query.Status,
+                query.From?.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
+                query.To?.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc),
+                page,
+                pageSize));
 
             return Result<PagedResponse<OrderResponse>>.Success(new PagedResponse<OrderResponse>
             {
-                Data = _mapper.Map<IEnumerable<OrderResponse>>(paged),
-                Page = query.Page,
-                PageSize = pagedSize,
-                TotalCount = totalCount
+                Data = _mapper.Map<IEnumerable<OrderResponse>>(result.Items),
+                Page = page,
+                PageSize = pageSize,
+                TotalCount = result.TotalCount
             });
         }
 
