@@ -10,7 +10,7 @@
 [CmdletBinding()]
 param(
     [ValidateRange(0, 100)]
-    [double] $Threshold = 70,
+    [double] $Threshold = 90,
 
     # Open the HTML report in the default browser when done
     [switch] $Open
