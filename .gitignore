@@ -37,8 +37,5 @@ Thumbs.db
 # Azure
 .azure/
 
-# Github
-.github/
-
 # Generated invoice PDFs
 storage/
