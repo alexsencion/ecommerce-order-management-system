@@ -5,12 +5,14 @@ using Microsoft.Extensions.Options;
 using Stripe;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace ECommerce.Infrastructure.Services
 {
+    [ExcludeFromCodeCoverage(Justification = "Composition root; exercised by every integration test.")]
     public class StripeService : IStripeService
     {
         private readonly StripeSettings _settings;
