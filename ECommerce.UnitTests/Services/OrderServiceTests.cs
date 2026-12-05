@@ -285,6 +285,26 @@ namespace ECommerce.UnitTests.Services
             product.ReservedQuantity.Should().Be(0);
         }
 
+        [Theory]
+        [InlineData(OrderStatus.Confirmed, OrderStatus.Processing)]
+        [InlineData(OrderStatus.Packed, OrderStatus.Shipped)]
+        [InlineData(OrderStatus.Shipped, OrderStatus.Delivered)]
+        public async Task UpdateStatusAsync_SystemManagedStatus_ReturnsFailureAndChangesNothing(
+            OrderStatus from, OrderStatus to)
+        {
+            var order = new OrderBuilder().WithStatus(from).Build();
+            order.Customer = new CustomerBuilder().Build();
+            _orderRepoMock.Setup(r => r.GetWithDetailsAsync(order.Id)).ReturnsAsync(order);
+
+            var result = await _sut.UpdateStatusAsync(order.Id,
+                new UpdateOrderStatusRequest { NewStatus = to });
+
+            result.StatusCode.Should().Be(400);
+            result.Error.Should().Contain("automatically");
+            order.Status.Should().Be(from);
+            _uowMock.Verify(u => u.BeginTransactionAsync(), Times.Never);
+        }
+
         [Fact]
         public async Task CancelAsync_PendingOrder_ReleasesReservationsAndCancels()
         {

@@ -36,7 +36,7 @@ namespace ECommerce.Domain.Entities
         {
             ArgumentNullException.ThrowIfNull(order);
 
-            if (!OrderStatusGroups.IsPaid(order.Status))
+            if (!OrderStatusGroups.IsSystemManaged(order.Status))
                 throw new InvalidOperationException(
                     $"Invoices can only be issued for paid orders. " +
                     $"Current status: {order.Status}.");

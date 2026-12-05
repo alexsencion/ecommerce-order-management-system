@@ -9,14 +9,13 @@ namespace ECommerce.Domain.Common
 {
     public static class OrderStatusGroups
     {
-        public static readonly IReadOnlyList<OrderStatus> Paid = new[]
+        public static readonly IReadOnlyList<OrderStatus> SystemManaged = new[]
         {
             OrderStatus.Processing,
-            OrderStatus.Packed,
             OrderStatus.Shipped,
             OrderStatus.Delivered
         };
 
-        public static bool IsPaid(OrderStatus status) => Paid.Contains(status);
+        public static bool IsSystemManaged(OrderStatus status) => SystemManaged.Contains(status);
     }
 }

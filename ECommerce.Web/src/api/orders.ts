@@ -31,9 +31,8 @@ export const ALLOWED_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {
     [OrderStatus.Cancelled]: [],
 };
 
-export const PAID_STATUSES: OrderStatus[] = [
+export const SYSTEM_MANAGED_STATUSES: OrderStatus[] = [
     OrderStatus.Processing,
-    OrderStatus.Packed,
     OrderStatus.Shipped,
     OrderStatus.Delivered
 ];

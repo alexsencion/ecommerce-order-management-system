@@ -208,6 +208,11 @@ namespace ECommerce.Application.Services
 
         public async Task<Result<OrderResponse>> UpdateStatusAsync(Guid id, UpdateOrderStatusRequest request)
         {
+            if (OrderStatusGroups.IsSystemManaged(request.NewStatus))
+                return Result<OrderResponse>.Failure(
+                    $"{request.NewStatus} is set automatically by payment confirmation or " +
+                    "shipment tracking and cannot be set manually.");
+
             var order = await _uow.Orders.GetWithDetailsAsync(id);
             if (order == null)
                 return Result<OrderResponse>.NotFound($"Order {id} not found.");
@@ -216,7 +221,7 @@ namespace ECommerce.Application.Services
             {
                 var allowed = OrderStateMachine.GetAllowedTransitions(order.Status);
                 return Result<OrderResponse>.Failure(
-                    $"Cannot transation from {order.Status} to {request.NewStatus}. " +
+                    $"Cannot transition from {order.Status} to {request.NewStatus}. " +
                     $"Allowed: {string.Join(", ", allowed)}.");
             }
 

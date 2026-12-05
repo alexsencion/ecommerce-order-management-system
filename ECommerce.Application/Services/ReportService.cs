@@ -47,7 +47,7 @@ namespace ECommerce.Application.Services
 
             var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             var toExclusiveUtc = to.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
-            var paid = OrderStatusGroups.Paid;
+            var paid = OrderStatusGroups.SystemManaged;
 
             var totals = await _reports.GetSalesTotalsAsync(fromUtc, toExclusiveUtc, paid);
             var daily = await _reports.GetDailySalesAsync(fromUtc, toExclusiveUtc, paid);

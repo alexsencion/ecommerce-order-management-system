@@ -354,6 +354,23 @@ namespace ECommerce.IntegrationTests.Controllers
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
+        [Theory]
+        [InlineData(OrderStatus.Confirmed, OrderStatus.Processing)]
+        [InlineData(OrderStatus.Packed, OrderStatus.Shipped)]
+        [InlineData(OrderStatus.Shipped, OrderStatus.Delivered)]
+        public async Task UpdateStatus_SystemManagedStatus_Returns400AndLeavesOrderUnchanged(
+            OrderStatus from, OrderStatus to)
+        {
+            var (_, _, order) = await SeedOrderAsync(status: from);
+
+            var response = await Client.PatchAsJsonAsync($"/api/orders/{order.Id}/status",
+                new UpdateOrderStatusRequest { NewStatus = to });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            await DbContext.Entry(order).ReloadAsync();
+            order.Status.Should().Be(from);
+        }
+
         [Fact]
         public async Task Cancel_PendingOrder_Returns200AndReleasesStock()
         {
@@ -404,23 +421,28 @@ namespace ECommerce.IntegrationTests.Controllers
         [Fact]
         public async Task MultipleTransitions_AccumulateStatusHistory()
         {
-            var (_, _, order) = await SeedOrderAsync();
+            var (_, _, order) = await SeedOrderAsync(status: OrderStatus.Processing);
 
-            await Client.PatchAsJsonAsync($"/api/orders/{order.Id}/status",
-                new UpdateOrderStatusRequest { NewStatus = OrderStatus.Confirmed });
-            await Client.PatchAsJsonAsync($"/api/orders/{order.Id}/status",
-                new UpdateOrderStatusRequest { NewStatus = OrderStatus.Processing });
-            await Client.PatchAsJsonAsync($"/api/orders/{order.Id}/status",
+            var packed = await Client.PatchAsJsonAsync($"/api/orders/{order.Id}/status",
                 new UpdateOrderStatusRequest { NewStatus = OrderStatus.Packed });
+            packed.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var shipped = await Client.PostAsJsonAsync("/api/shipments", new CreateShipmentRequest
+            {
+                OrderId = order.Id,
+                Carrier = "DHL",
+                TrackingNumber = "DHL-0001"
+            });
+            shipped.StatusCode.Should().Be(HttpStatusCode.Created);
 
             var response = await Client.GetAsync($"/api/orders/{order.Id}");
             var body = await response.Content.ReadFromJsonAsync<OrderResponse>();
 
-            body!.Status.Should().Be(OrderStatus.Packed);
-            body.StatusHistory.Should().HaveCount(3);
-            body.StatusHistory[0].FromStatus.Should().Be(OrderStatus.Pending);
-            body.StatusHistory[0].ToStatus.Should().Be(OrderStatus.Confirmed);
-            body.StatusHistory[2].ToStatus.Should().Be(OrderStatus.Packed);
+            body!.Status.Should().Be(OrderStatus.Shipped);
+            body.StatusHistory.Should().HaveCount(2);
+            body.StatusHistory[0].FromStatus.Should().Be(OrderStatus.Processing);
+            body.StatusHistory[0].ToStatus.Should().Be(OrderStatus.Packed);
+            body.StatusHistory[1].ToStatus.Should().Be(OrderStatus.Shipped);
         }
     }
 }

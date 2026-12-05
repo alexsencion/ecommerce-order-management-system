@@ -4,7 +4,7 @@ import {
   OrderStatus,
   ORDER_STATUS_LABELS,
   ALLOWED_TRANSITIONS,
-  PAID_STATUSES,
+  SYSTEM_MANAGED_STATUSES,
   type OrderQueryParams,
 } from '../api/orders';
 import { showToast }        from '../components/toast';
@@ -164,10 +164,9 @@ function renderOrderDetail(
   console.log('Order status:', o.status, 'Payment status:', paymentStatus);
   const allowed   = ALLOWED_TRANSITIONS[o.status];
   const canCancel = allowed.includes(OrderStatus.Cancelled);
-  const SHIPMENT_MANAGED = [OrderStatus.Shipped, OrderStatus.Delivered];
 
   const transitionButtons = allowed
-    .filter(s => s !== OrderStatus.Cancelled && !SHIPMENT_MANAGED.includes(s))
+    .filter(s => s !== OrderStatus.Cancelled && !SYSTEM_MANAGED_STATUSES.includes(s))
     .map(s => `
       <button class="btn btn-primary btn-sm btn-transition"
               data-id="${o.id}" data-status="${s}">
@@ -316,7 +315,7 @@ function renderOrderDetail(
     </div>` : ''}
 
     <!-- Invoice -->
-    ${PAID_STATUSES.includes(o.status) ? `
+    ${SYSTEM_MANAGED_STATUSES.includes(o.status) ? `
     <div class="mb-3">
       <div class="small text-muted fw-semibold mb-2">INVOICE</div>
       <div id="invoice-section"></div>

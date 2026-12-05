@@ -53,7 +53,7 @@ namespace ECommerce.Application.Services
             if (existing != null)
                 return Result<InvoiceResponse>.Success(_mapper.Map<InvoiceResponse>(existing));
 
-            if (!OrderStatusGroups.IsPaid(order.Status))
+            if (!OrderStatusGroups.IsSystemManaged(order.Status))
                 return Result<InvoiceResponse>.Failure(
                     $"Invoices can only be issued for paid orders. " +
                     $"Current status: {order.Status}.");

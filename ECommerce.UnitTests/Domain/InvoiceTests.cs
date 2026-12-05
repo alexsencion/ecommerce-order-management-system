@@ -24,7 +24,6 @@ namespace ECommerce.UnitTests.Domain
 
         [Theory]
         [InlineData(OrderStatus.Processing)]
-        [InlineData(OrderStatus.Packed)]
         [InlineData(OrderStatus.Shipped)]
         [InlineData(OrderStatus.Delivered)]
         public void Create_PaidOrder_SnapshotsBillingAndAmounts(OrderStatus status)

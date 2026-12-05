@@ -64,7 +64,7 @@ namespace ECommerce.UnitTests.Services
             _reportRepo.Verify(r => r.GetSalesTotalsAsync(
                 It.IsAny<DateTime>(), It.IsAny<DateTime>(), 
                 It.Is<IReadOnlyCollection<OrderStatus>>(s =>
-                    s.SequenceEqual(OrderStatusGroups.Paid))), Times.Once);
+                    s.SequenceEqual(OrderStatusGroups.SystemManaged))), Times.Once);
         }
 
         [Fact]
