@@ -94,6 +94,19 @@ namespace ECommerce.IntegrationTests.Controllers
         }
 
         [Fact]
+        public async Task CreateIntent_StripeUnavailable_Returns502AndPersistsNoPayment()
+        {
+            var (_, _, order) = await SeedOrderAsync(status: OrderStatus.Confirmed);
+            FakeStripeService.CreateIntentShouldFail = true;
+
+            var response = await Client.PostAsJsonAsync("/api/payments/intent",
+                new CreatePaymentIntentRequest { OrderId = order.Id });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadGateway);
+            DbContext.Payments.Any(p => p.OrderId == order.Id).Should().BeFalse();
+        }
+
+        [Fact]
         public async Task GetByOrder_ExistingPayment_Returns200()
         {
             var order = await SeedConfirmedOrderAsync();

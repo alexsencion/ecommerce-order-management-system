@@ -46,8 +46,6 @@ namespace ECommerce.Application.Services
                     $"Only confirmed orders can be paid. " +
                     $"Current status: {order.Status}.");
 
-            
-
             var existing = await _uow.Repository<Payment>()
                 .FindAsync(p => p.OrderId == request.OrderId);
 
@@ -90,7 +88,7 @@ namespace ECommerce.Application.Services
                     Status = intent.Status,
                 });
             }
-            catch (Exception ex)
+            catch (PaymentProviderException ex)
             {
                 return Result<PaymentIntentResponse>.Failure(ex.Message, 502);
             }

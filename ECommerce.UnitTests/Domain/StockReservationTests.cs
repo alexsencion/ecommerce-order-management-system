@@ -75,6 +75,26 @@ namespace ECommerce.UnitTests.Domain
             product.ReservedQuantity.Should().Be(30);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Confirm_NonPositiveQuantity_Throws(int quantity)
+        {
+            var product = new ProductBuilder().WithStock(10).WithReserved(5).Build();
+            var act = () => StockReservation.Confirm(product, quantity);
+            act.Should().Throw<ArgumentException>();
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-1)]
+        public void Release_NonPositiveQuantity_Throws(int quantity)
+        {
+            var product = new ProductBuilder().WithStock(10).WithReserved(5).Build();
+            var act = () => StockReservation.Release(product, quantity);
+            act.Should().Throw<ArgumentException>();
+        }
+
         [Fact]
         public void Release_ClearsReservationWithoutDeductingStock()
         {

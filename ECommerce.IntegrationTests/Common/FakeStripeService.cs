@@ -15,11 +15,15 @@ namespace ECommerce.IntegrationTests.Common
         public static string NextClientSecret { get; set; } = "pi_fake_default_secret";
         public static string NextStatus { get; set; } = "requires_payment_method";
         public static bool RefundShouldSucceed { get; set; } = true;
+        public static bool CreateIntentShouldFail { get; set; }
         public static StripeWebhookResult? NextWebhookResult { get; set; }
 
 
         public Task<StripePaymentIntentResult> CreatePaymentIntentAsync(Guid orderId, decimal amount, string currency = "usd")
         {
+            if (CreateIntentShouldFail)
+                throw new PaymentProviderException("Stripe is unavailable (simulated).");
+
             return Task.FromResult(new StripePaymentIntentResult
             {
                 PaymentIntentId = NextPaymentIntentId,
@@ -51,6 +55,7 @@ namespace ECommerce.IntegrationTests.Common
             NextStatus = "requires_payment_method";
             RefundShouldSucceed = true;
             NextWebhookResult = null;
+            CreateIntentShouldFail = false;
         }
     }
 }

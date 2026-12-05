@@ -54,6 +54,25 @@ namespace ECommerce.UnitTests.Domain
         }
 
         [Fact]
+        public void Create_CustomerNotLoaded_Throws()
+        {
+            var order = OrderWithStatus(OrderStatus.Delivered);
+            order.Customer = null!;
+
+            var act = () => Invoice.Create(order, 1, IssuedAt);
+
+            act.Should().Throw<InvalidOperationException>()
+                .WithMessage("*customer must be loaded*");
+        }
+
+        [Fact]
+        public void Create_NullOrder_Throws()
+        {
+            var act = () => Invoice.Create(null!, 1, IssuedAt);
+            act.Should().Throw<ArgumentNullException>();
+        }
+
+        [Fact]
         public void FormatNumber_PadsSequenceAndIncludesYearMonth()
         {
             Invoice.FormatNumber(IssuedAt, 7).Should().Be("INV-202610-00007");
