@@ -1,0 +1,13 @@
+# Default: let git normalize text files
+* text=auto
+
+# Files consumed inside Linux containers must stay LF
+Dockerfile        text eol=lf
+*.sh              text eol=lf
+*.conf            text eol=lf
+docker-compose*.yml text eol=lf
+.dockerignore     text eol=lf
+.env.example      text eol=lf
+
+# PowerShell runs on Windows 5.1 too
+*.ps1             text eol=crlf
