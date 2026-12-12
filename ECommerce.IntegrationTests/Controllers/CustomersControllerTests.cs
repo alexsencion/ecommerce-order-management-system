@@ -173,7 +173,7 @@ namespace ECommerce.IntegrationTests.Controllers
             var customer = await SeedAsync(new CustomerBuilder().AsInactive().Build());
 
             var response = await Client.PatchAsync($"/api/customers/{customer.Id}/deactivate", null);
-            
+
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
 

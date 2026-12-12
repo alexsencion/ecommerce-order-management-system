@@ -15,6 +15,6 @@ namespace ECommerce.Application.DTOs.Request
         public DateOnly? To { get; set; }
         public int Page { get; set; } = 1;
         public int PageSize { get; set; } = 10;
-        public int ClampedPageSize => Math.Min(Math.Max(PageSize, 1), 50); 
+        public int ClampedPageSize => Math.Min(Math.Max(PageSize, 1), 50);
     }
 }

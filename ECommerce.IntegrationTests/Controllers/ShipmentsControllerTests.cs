@@ -167,7 +167,7 @@ namespace ECommerce.IntegrationTests.Controllers
             await CreateShipmentFor(order.Id);
 
             var history = DbContext.OrderStatusHistories
-                .Where(h => h.OrderId ==  order.Id)
+                .Where(h => h.OrderId == order.Id)
                 .ToList();
 
             history.Should().ContainSingle();

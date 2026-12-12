@@ -28,11 +28,11 @@ namespace ECommerce.Application.Services
         private readonly ILogger<InvoiceService> _logger;
 
         public InvoiceService(
-            IUnitOfWork uow, 
-            IInvoicePdfGenerator pdf, 
-            IFileStorage storage, 
-            IMapper mapper, 
-            TimeProvider clock, 
+            IUnitOfWork uow,
+            IInvoicePdfGenerator pdf,
+            IFileStorage storage,
+            IMapper mapper,
+            TimeProvider clock,
             ILogger<InvoiceService> logger)
         {
             _uow = uow;
@@ -116,7 +116,7 @@ namespace ECommerce.Application.Services
             var shipTo = JsonSerializer.Deserialize<ShippingAddressDto>(
                              order.ShippingAddressJson, JsonOptions)
                          ?? new ShippingAddressDto();
-            
+
             var lines = order.Items
                 .Select(i => new InvoiceLine(
                     i.Product?.Name ?? "Product",

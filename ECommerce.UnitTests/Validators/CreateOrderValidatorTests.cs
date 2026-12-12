@@ -87,7 +87,7 @@ namespace ECommerce.UnitTests.Validators
             var req = ValidRequest();
             req.Items = Enumerable.Range(1, 51)
                 .Select(_ => new OrderItemRequest
-                    { ProductId = Guid.NewGuid(), Quantity = 1 })
+                { ProductId = Guid.NewGuid(), Quantity = 1 })
                 .ToList();
             var result = await _validator.ValidateAsync(req);
             result.IsValid.Should().BeFalse();

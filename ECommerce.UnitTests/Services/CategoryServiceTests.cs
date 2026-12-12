@@ -82,7 +82,7 @@ namespace ECommerce.UnitTests.Services
             result.IsSuccess.Should().BeTrue();
             _categoryRepoMock.Verify(r => r.Remove(category), Times.Once);
         }
-        
+
         [Fact]
         public async Task UpdateAsync_SameSlug_DoesNotCheckForConflict()
         {

@@ -28,7 +28,7 @@ namespace ECommerce.Infrastructure.Repositories
         public async Task<IEnumerable<Order>> GetByStatusAsync(OrderStatus status) =>
             await _dbSet.Where(o => o.Status == status).ToListAsync();
 
-        public async Task<Order?> GetWithDetailsAsync(Guid orderId) => 
+        public async Task<Order?> GetWithDetailsAsync(Guid orderId) =>
             await _dbSet
                 .Include(o => o.Items).ThenInclude(i => i.Product)
                 .Include(o => o.Customer)

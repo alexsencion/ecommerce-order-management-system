@@ -45,7 +45,7 @@ namespace ECommerce.Application.Services
                 return Result<ShipmentResponse>.Failure(
                     $"Only packed orders can be shipped. " +
                     $"Current status: {order.Status}.");
-            
+
 
             await _uow.BeginTransactionAsync();
             try
@@ -62,7 +62,7 @@ namespace ECommerce.Application.Services
                     OrderStatus.Shipped,
                     $"Shipped via {request.Carrier}. " +
                     $"Tracking: {request.TrackingNumber}");
-                
+
                 await _uow.Repository<OrderStatusHistory>().AddAsync(history);
                 _uow.Orders.Update(order);
 
@@ -160,7 +160,7 @@ namespace ECommerce.Application.Services
                 await _uow.CommitTransactionAsync();
 
                 _logger.LogInformation(
-                    "Shipment {ShipmentId} marked as delivered for order {OrderId}", 
+                    "Shipment {ShipmentId} marked as delivered for order {OrderId}",
                     shipmentId, shipment.OrderId);
 
                 return Result<ShipmentResponse>.Success(
@@ -171,7 +171,7 @@ namespace ECommerce.Application.Services
                 await _uow.RollbackTransactionAsync();
                 return Result<ShipmentResponse>.Failure(ex.Message);
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 await _uow.RollbackTransactionAsync();
                 _logger.LogError(ex,

@@ -16,7 +16,7 @@ namespace ECommerce.Infrastructure.Repositories
         {
         }
 
-        public async Task<Category?> GetBySlugAsync(string slug) => 
+        public async Task<Category?> GetBySlugAsync(string slug) =>
             await _dbSet.FirstOrDefaultAsync(c => c.Slug == slug.ToLower());
 
 

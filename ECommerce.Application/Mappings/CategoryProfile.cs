@@ -12,7 +12,7 @@ namespace ECommerce.Application.Mappings
 {
     public class CategoryProfile : Profile
     {
-        public CategoryProfile() 
+        public CategoryProfile()
         {
             CreateMap<Category, CategoryResponse>()
                 .ForMember(dest => dest.ProductCount,

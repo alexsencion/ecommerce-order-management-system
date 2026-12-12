@@ -37,12 +37,12 @@ namespace ECommerce.Application.Mappings
 
             CreateMap<OrderItem, OrderItemResponse>()
                 .ForMember(dest => dest.ProductName,
-                    opt => opt.MapFrom(src => 
+                    opt => opt.MapFrom(src =>
                         src.Product != null ? src.Product.Name : string.Empty))
                 .ForMember(dest => dest.ProductSku,
                     opt => opt.MapFrom(src =>
                         src.Product != null ? src.Product.Sku : string.Empty))
-                .ForMember(dest => dest.LineTotal, 
+                .ForMember(dest => dest.LineTotal,
                     opt => opt.MapFrom(src => src.LineTotal));
 
             CreateMap<OrderStatusHistory, OrderStatusHistoryResponse>();

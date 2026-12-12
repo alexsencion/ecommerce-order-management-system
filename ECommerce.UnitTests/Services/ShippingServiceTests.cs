@@ -21,7 +21,7 @@ namespace ECommerce.UnitTests.Services
     {
         private readonly Mock<IGenericRepository<Shipment>> _shipmentRepo = new();
         private readonly Mock<IGenericRepository<OrderStatusHistory>> _historyRepo = new();
-        
+
         private readonly ShippingService _sut;
 
         public ShippingServiceTests() : base()
@@ -245,7 +245,7 @@ namespace ECommerce.UnitTests.Services
 
             order.Status.Should().Be(OrderStatus.Delivered);
             _uowMock.Verify(u => u.CommitTransactionAsync(), Times.Once);
-           
+
         }
 
         [Fact]

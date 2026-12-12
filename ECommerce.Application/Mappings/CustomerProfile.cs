@@ -16,14 +16,14 @@ namespace ECommerce.Application.Mappings
         public CustomerProfile()
         {
             CreateMap<Customer, CustomerResponse>()
-                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => 
-                    src.AddressJson != null 
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src =>
+                    src.AddressJson != null
                         ? JsonSerializer.Deserialize<AddressResponse>(src.AddressJson, (JsonSerializerOptions?)null)
                         : null));
 
             CreateMap<CreateCustomerRequest, Customer>()
                 .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.Email.ToLower().Trim()))
-                .ForMember(dest => dest.AddressJson, opt => opt.MapFrom(src => 
+                .ForMember(dest => dest.AddressJson, opt => opt.MapFrom(src =>
                     src.Address != null
                         ? JsonSerializer.Serialize(src.Address, (JsonSerializerOptions?)null)
                         : null));

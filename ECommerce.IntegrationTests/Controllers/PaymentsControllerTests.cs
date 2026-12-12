@@ -54,8 +54,8 @@ namespace ECommerce.IntegrationTests.Controllers
         {
             var (_, _, order) = await SeedOrderAsync(status: OrderStatus.Pending);
 
-            var response = await Client.PostAsJsonAsync("/api/payments/intent", 
-                new CreatePaymentIntentRequest { OrderId= order.Id });
+            var response = await Client.PostAsJsonAsync("/api/payments/intent",
+                new CreatePaymentIntentRequest { OrderId = order.Id });
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }

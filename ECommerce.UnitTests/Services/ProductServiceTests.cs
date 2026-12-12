@@ -26,7 +26,7 @@ namespace ECommerce.UnitTests.Services
         public ProductServiceTests() : base()
         {
             _uowMock.Setup(u => u.Products).Returns(_productRepoMock.Object);
-            _uowMock.Setup(u => u.Categories).Returns(_categoryRepoMock.Object);                  
+            _uowMock.Setup(u => u.Categories).Returns(_categoryRepoMock.Object);
 
             _sut = new ProductService(_uowMock.Object, _mapper, _loggerProductMock.Object);
         }

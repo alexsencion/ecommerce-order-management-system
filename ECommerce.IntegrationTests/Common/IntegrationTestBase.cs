@@ -122,7 +122,7 @@ namespace ECommerce.IntegrationTests.Common
         protected InMemoryFileStorage Storage =>
             (InMemoryFileStorage)Factory.Services.GetRequiredService<IFileStorage>();
 
-        protected async Task BackdateAsync<T>(T entity, DateTime createdAtUtc) where T: BaseEntity
+        protected async Task BackdateAsync<T>(T entity, DateTime createdAtUtc) where T : BaseEntity
         {
             DbContext.Entry(entity).Property(e => e.CreatedAt).CurrentValue = createdAtUtc;
             await DbContext.SaveChangesAsync();

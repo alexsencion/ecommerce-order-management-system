@@ -49,7 +49,7 @@ namespace ECommerce.API.Controllers
         {
             var validation = await _createValidator.ValidateAsync(request);
             if (!validation.IsValid)
-                return BadRequest(new { errors = validation.Errors  .Select(e => e.ErrorMessage) });
+                return BadRequest(new { errors = validation.Errors.Select(e => e.ErrorMessage) });
 
             var result = await _customerService.CreateAsync(request);
             if (!result.IsSuccess)

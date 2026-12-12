@@ -45,7 +45,7 @@ namespace ECommerce.API.Controllers
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<IActionResult> GetByOrder(Guid orderId)
         {
-             var result = await _paymentService.GetPaymentByOrderAsync(orderId);
+            var result = await _paymentService.GetPaymentByOrderAsync(orderId);
             return ToResponse(result);
         }
 

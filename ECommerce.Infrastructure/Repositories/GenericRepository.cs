@@ -29,7 +29,7 @@ namespace ECommerce.Infrastructure.Repositories
 
         public virtual async Task<T?> GetByIdAsync(Guid id) => await _dbSet.FindAsync(id);
 
-        public void Remove(T entity) =>  _dbSet.Remove(entity);
+        public void Remove(T entity) => _dbSet.Remove(entity);
 
         public void Update(T entity)
         {

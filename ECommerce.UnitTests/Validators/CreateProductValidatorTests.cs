@@ -39,7 +39,7 @@ namespace ECommerce.UnitTests.Validators
             req.Price = price;
             var result = await _validator.ValidateAsync(req);
             result.IsValid.Should().BeFalse();
-            result.Errors.Should().Contain(e  => e.PropertyName == "Price");
+            result.Errors.Should().Contain(e => e.PropertyName == "Price");
         }
 
         [Theory]

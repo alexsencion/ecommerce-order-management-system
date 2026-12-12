@@ -28,7 +28,7 @@ namespace ECommerce.UnitTests.Validators
         public async Task Validate_InvalidSlug_Fails(string slug)
         {
             var result = await _validator.ValidateAsync(
-                new CreateCategoryRequest { Name="Test", Slug = slug });
+                new CreateCategoryRequest { Name = "Test", Slug = slug });
             result.IsValid.Should().BeFalse();
             result.Errors.Should().Contain(e => e.PropertyName == "Slug");
         }

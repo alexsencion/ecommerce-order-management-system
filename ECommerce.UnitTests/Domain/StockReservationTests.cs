@@ -42,7 +42,7 @@ namespace ECommerce.UnitTests.Domain
             var act = () => StockReservation.Reserve(product, 10);
 
             act.Should().NotThrow();
-            product.AvailableStock.Should ().Be(0);
+            product.AvailableStock.Should().Be(0);
         }
 
         [Fact]

@@ -129,7 +129,7 @@ namespace ECommerce.Application.Services
             if (payment == null)
             {
                 _logger.LogWarning(
-                    "Webhook received for unknown PaymentIntent: {PaymentIntentId}", 
+                    "Webhook received for unknown PaymentIntent: {PaymentIntentId}",
                     webhookEvent.PaymentIntentId);
                 return Result<bool>.Success(true);
             }
@@ -182,7 +182,7 @@ namespace ECommerce.Application.Services
                 return Result<bool>.NotFound($"Order {orderId} not found.");
 
             var payments = await _uow.Repository<Payment>()
-                .FindAsync(p =>  p.OrderId == orderId);
+                .FindAsync(p => p.OrderId == orderId);
 
             var payment = payments.FirstOrDefault();
             if (payment == null)

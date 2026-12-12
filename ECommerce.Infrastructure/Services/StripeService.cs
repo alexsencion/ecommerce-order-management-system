@@ -54,7 +54,7 @@ namespace ECommerce.Infrastructure.Services
 
                 return MapToResult(intent);
             }
-            catch (StripeException  ex)
+            catch (StripeException ex)
             {
                 _logger.LogError(ex,
                     "Stripe error creating PaymentIntent for order {OrderId}: {Message}", orderId, ex.Message);

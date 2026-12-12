@@ -22,7 +22,7 @@ namespace ECommerce.API.Middleware
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Unhandled exception for {Method} {Path}", 
+                _logger.LogError(ex, "Unhandled exception for {Method} {Path}",
                     context.Request.Method, context.Request.Path);
 
                 context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;

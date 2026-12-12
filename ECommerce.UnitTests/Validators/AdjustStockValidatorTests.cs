@@ -18,7 +18,7 @@ namespace ECommerce.UnitTests.Validators
         [InlineData(-5)]
         public async Task NonZeroQuantityWithReason_Passes(int quantity) =>
             (await _validator.ValidateAsync(new AdjustStockRequest
-            { Quantity = quantity, Reason = "Cycle count"})).IsValid.Should().BeTrue();
+            { Quantity = quantity, Reason = "Cycle count" })).IsValid.Should().BeTrue();
 
         [Fact]
         public async Task ZeroQuantity_Fails() =>
@@ -32,8 +32,8 @@ namespace ECommerce.UnitTests.Validators
 
         [Fact]
         public async Task ReasonOver500Chars_Fails() =>
-            (await _validator.ValidateAsync(new AdjustStockRequest 
-                { Quantity = 1, Reason = new string('a', 501) }))
+            (await _validator.ValidateAsync(new AdjustStockRequest
+            { Quantity = 1, Reason = new string('a', 501) }))
                 .Errors.Should().Contain(e => e.PropertyName == "Reason");
     }
 }
