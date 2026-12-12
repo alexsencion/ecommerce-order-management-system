@@ -14,6 +14,7 @@ import { PAYMENT_STATUS_LABELS, paymentsApi, PaymentStatus } from '../api/paymen
 import { openPaymentModal } from '../components/paymentModal';
 import { renderShipmentSection } from '../components/shipmentPanel';
 import { renderInvoiceSection } from '../components/invoiceSection';
+import { escHtml } from '../utils/format';
 
 // ── State ──────────────────────────────────────────────────────────────────
 let currentPage         = 1;
@@ -566,12 +567,4 @@ function paymentBadgeClass(status: PaymentStatus): string {
 function closePanel(): void {
   document.getElementById('order-panel')!.style.right = '-560px';
   document.getElementById('panel-overlay')!.classList.add('d-none');
-}
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-function escHtml(str: string): string {
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }

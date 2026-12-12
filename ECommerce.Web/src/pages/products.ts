@@ -1,6 +1,8 @@
 import { categoriesApi, productsApi, type CategoryResponse, type ProductResponse, type ProductQueryParams } from "../api/products";
 import { showToast } from "../components/toast";
 import { showConfirmModal } from "../components/modal";
+import { escHtml } from '../utils/format';
+
 
 let currentPage = 1;
 let currentSearch = '';
@@ -368,8 +370,4 @@ function openStockModal(productId: string): void {
       errorEl.classList.remove('d-none');
     }
   };
-}
-
-function escHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 }
