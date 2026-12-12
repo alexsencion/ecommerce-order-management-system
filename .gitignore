@@ -37,5 +37,6 @@ Thumbs.db
 # Azure
 .azure/
 
-# Generated invoice PDFs
-storage/
+# Generated invoice PDFs (runtime output only - anchored so it can't match source folders)
+/storage/
+/ECommerce.API/storage/
