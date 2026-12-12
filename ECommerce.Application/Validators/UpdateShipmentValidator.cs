@@ -13,7 +13,7 @@ namespace ECommerce.Application.Validators
         public UpdateShipmentValidator()
         {
             RuleFor(x => x.Carrier)
-                .NotEmpty().WithMessage("Order ID is required.")
+                .NotEmpty().WithMessage("Carrier name is required.")
                 .MaximumLength(100);
 
             RuleFor(x => x.TrackingNumber)
