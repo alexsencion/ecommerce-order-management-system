@@ -2,10 +2,11 @@ using ECommerce.Infrastructure.Extensions;
 using ECommerce.Application.Extensions;
 using Serilog;
 using ECommerce.API.Middleware;
+using System.Diagnostics.CodeAnalysis;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Host.UseSerilog((ctx, cfg) => 
+builder.Host.UseSerilog((ctx, cfg) =>
     cfg.ReadFrom.Configuration(ctx.Configuration)
         .WriteTo.Console());
 
@@ -56,4 +57,5 @@ app.MapControllers();
 
 app.Run();
 
+[ExcludeFromCodeCoverage(Justification = "Composition root; exercised by every integration test.")]
 public partial class Program { }

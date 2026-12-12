@@ -22,7 +22,7 @@ namespace ECommerce.IntegrationTests.Common
         }
 
         public Task<byte[]?> ReadAsync(string path, CancellationToken ct = default) =>
-            Task.FromResult(_files.TryGetValue(path, out var content) ? content: null);
+            Task.FromResult(_files.TryGetValue(path, out var content) ? content : null);
 
         public Task SaveAsync(string path, byte[] content, CancellationToken ct = default)
         {

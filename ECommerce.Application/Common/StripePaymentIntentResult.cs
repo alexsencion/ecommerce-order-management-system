@@ -12,8 +12,5 @@ namespace ECommerce.Application.Common
         public string ClientSecret { get; set; } = string.Empty;
         public string Status { get; set; } = string.Empty;
         public decimal Amount { get; set; }
-        public bool IsSucceeded => Status == "succeeded";
-        public bool RequireAction => Status == "requires_action";
-        public bool IsCancelled => Status == "canceled";
     }
 }

@@ -46,8 +46,6 @@ namespace ECommerce.Application.Services
                     $"Only confirmed orders can be paid. " +
                     $"Current status: {order.Status}.");
 
-            
-
             var existing = await _uow.Repository<Payment>()
                 .FindAsync(p => p.OrderId == request.OrderId);
 
@@ -90,7 +88,7 @@ namespace ECommerce.Application.Services
                     Status = intent.Status,
                 });
             }
-            catch (Exception ex)
+            catch (PaymentProviderException ex)
             {
                 return Result<PaymentIntentResponse>.Failure(ex.Message, 502);
             }
@@ -131,7 +129,7 @@ namespace ECommerce.Application.Services
             if (payment == null)
             {
                 _logger.LogWarning(
-                    "Webhook received for unknown PaymentIntent: {PaymentIntentId}", 
+                    "Webhook received for unknown PaymentIntent: {PaymentIntentId}",
                     webhookEvent.PaymentIntentId);
                 return Result<bool>.Success(true);
             }
@@ -184,7 +182,7 @@ namespace ECommerce.Application.Services
                 return Result<bool>.NotFound($"Order {orderId} not found.");
 
             var payments = await _uow.Repository<Payment>()
-                .FindAsync(p =>  p.OrderId == orderId);
+                .FindAsync(p => p.OrderId == orderId);
 
             var payment = payments.FirstOrDefault();
             if (payment == null)

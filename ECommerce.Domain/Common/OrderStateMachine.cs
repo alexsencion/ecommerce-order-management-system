@@ -20,7 +20,7 @@ namespace ECommerce.Domain.Common
             [OrderStatus.Cancelled] = new HashSet<OrderStatus>(),
         };
 
-        public static bool CanTransition(OrderStatus from, OrderStatus to) => 
+        public static bool CanTransition(OrderStatus from, OrderStatus to) =>
             _allowedTransitions.TryGetValue(from, out var allowed) && allowed.Contains(to);
 
         public static IReadOnlySet<OrderStatus> GetAllowedTransitions(OrderStatus from) =>

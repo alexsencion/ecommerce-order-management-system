@@ -36,7 +36,7 @@ namespace ECommerce.API.Controllers
         [HttpGet("{id:guid}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task <IActionResult> GetById(Guid id)
+        public async Task<IActionResult> GetById(Guid id)
         {
             var result = await _categoryService.GetByIdAsync(id);
             return ToResponse(result);

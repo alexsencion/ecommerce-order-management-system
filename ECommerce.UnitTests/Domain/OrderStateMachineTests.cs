@@ -21,7 +21,7 @@ namespace ECommerce.UnitTests.Domain
         [InlineData(OrderStatus.Packed, OrderStatus.Shipped)]
         [InlineData(OrderStatus.Packed, OrderStatus.Cancelled)]
         [InlineData(OrderStatus.Shipped, OrderStatus.Delivered)]
-        public void CanTransition_ValidTransitions_ReturnsTrue(OrderStatus from,  OrderStatus to)
+        public void CanTransition_ValidTransitions_ReturnsTrue(OrderStatus from, OrderStatus to)
         {
             OrderStateMachine.CanTransition(from, to).Should().BeTrue();
         }

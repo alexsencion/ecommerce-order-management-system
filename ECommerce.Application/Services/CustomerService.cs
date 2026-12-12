@@ -37,7 +37,7 @@ namespace ECommerce.Application.Services
 
             _logger.LogInformation("Customer created: {CustomerId} ({Email})", customer.Id, customer.Email);
 
-            return Result<CustomerResponse>.Created(_mapper.Map<CustomerResponse>(customer)); 
+            return Result<CustomerResponse>.Created(_mapper.Map<CustomerResponse>(customer));
         }
 
         public async Task<Result<bool>> DeactivateAsync(Guid id)
@@ -53,7 +53,7 @@ namespace ECommerce.Application.Services
             _uow.Customers.Update(customer);
             await _uow.SaveChangesAsync();
 
-           _logger.LogInformation("Customer deactivated: {CustomerId}", id);
+            _logger.LogInformation("Customer deactivated: {CustomerId}", id);
 
             return Result<bool>.Success(true);
         }
@@ -79,8 +79,8 @@ namespace ECommerce.Application.Services
             if (!string.IsNullOrWhiteSpace(query.Search))
             {
                 var search = query.Search.ToLower();
-                customers = customers.Where(c => 
-                    c.FirstName.ToLower().Contains(search) || 
+                customers = customers.Where(c =>
+                    c.FirstName.ToLower().Contains(search) ||
                     c.LastName.ToLower().Contains(search) ||
                     c.Email.ToLower().Contains(search));
             }

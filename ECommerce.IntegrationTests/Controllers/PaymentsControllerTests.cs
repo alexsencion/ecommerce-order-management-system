@@ -54,8 +54,8 @@ namespace ECommerce.IntegrationTests.Controllers
         {
             var (_, _, order) = await SeedOrderAsync(status: OrderStatus.Pending);
 
-            var response = await Client.PostAsJsonAsync("/api/payments/intent", 
-                new CreatePaymentIntentRequest { OrderId= order.Id });
+            var response = await Client.PostAsJsonAsync("/api/payments/intent",
+                new CreatePaymentIntentRequest { OrderId = order.Id });
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
@@ -91,6 +91,19 @@ namespace ECommerce.IntegrationTests.Controllers
 
             var count = DbContext.Payments.Count(p => p.OrderId == order.Id);
             count.Should().Be(1);
+        }
+
+        [Fact]
+        public async Task CreateIntent_StripeUnavailable_Returns502AndPersistsNoPayment()
+        {
+            var (_, _, order) = await SeedOrderAsync(status: OrderStatus.Confirmed);
+            FakeStripeService.CreateIntentShouldFail = true;
+
+            var response = await Client.PostAsJsonAsync("/api/payments/intent",
+                new CreatePaymentIntentRequest { OrderId = order.Id });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadGateway);
+            DbContext.Payments.Any(p => p.OrderId == order.Id).Should().BeFalse();
         }
 
         [Fact]

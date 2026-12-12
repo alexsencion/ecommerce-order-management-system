@@ -7,6 +7,8 @@ import {
 } from '../api/customers';
 import { showToast } from '../components/toast';
 import { showConfirmModal } from '../components/modal';
+import { escHtml } from '../utils/format';
+
 
 let currentPage = 1;
 let currentSearch = '';
@@ -322,8 +324,4 @@ async function handleFormSubmit(e: Event): Promise<void> {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Save';
     }
-}
-
-function escHtml(str: string): string {
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

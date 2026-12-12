@@ -1,5 +1,6 @@
 ﻿using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
+using ECommerce.Domain.Queries;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,5 +14,6 @@ namespace ECommerce.Domain.Interfaces.Repositories
         Task<Order?> GetWithDetailsAsync(Guid orderId);
         Task<IEnumerable<Order>> GetByCustomerAsync(Guid customerId);
         Task<IEnumerable<Order>> GetByStatusAsync(OrderStatus status);
+        Task<PagedResult<Order>> SearchAsync(OrderSearchCriteria criteria);
     }
 }

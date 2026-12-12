@@ -2,6 +2,8 @@ import { customersApi, type CustomerResponse } from '../api/customers';
 import { productsApi, type ProductResponse } from '../api/products';
 import { ordersApi, type CreateOrderItemRequest } from '../api/orders';
 import { showToast } from './toast';
+import { escHtml } from '../utils/format';
+
 
 const TAX_RATE = 0.18;
 
@@ -478,11 +480,4 @@ async function submitOrder(): Promise<void> {
 
 function closeWizard(): void {
   document.getElementById('create-order-overlay')?.remove();
-}
-
-function escHtml(str: string): string {
-    return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
 }

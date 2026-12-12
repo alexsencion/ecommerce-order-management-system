@@ -150,7 +150,7 @@ namespace ECommerce.UnitTests.Services
 
             result.IsSuccess.Should().BeFalse();
             result.StatusCode.Should().Be(400);
-            _uowMock.Verify(u =>  u.SaveChangesAsync(), Times.Never);
+            _uowMock.Verify(u => u.SaveChangesAsync(), Times.Never);
         }
 
         [Fact]

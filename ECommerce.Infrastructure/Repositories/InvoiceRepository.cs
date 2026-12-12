@@ -23,7 +23,7 @@ namespace ECommerce.Infrastructure.Repositories
             return _context.Invoices.CountAsync(i => i.IssuedAt >= start && i.IssuedAt < end);
         }
 
-        public Task<Invoice?> GetByOrderIdAsync(Guid orderId) => 
+        public Task<Invoice?> GetByOrderIdAsync(Guid orderId) =>
             _context.Invoices.FirstOrDefaultAsync(i => i.OrderId == orderId);
     }
 }

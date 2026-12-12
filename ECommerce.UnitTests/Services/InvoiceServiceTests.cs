@@ -20,7 +20,7 @@ namespace ECommerce.UnitTests.Services
 {
     public class InvoiceServiceTests : BaseTest
     {
-        private static readonly DateTimeOffset Now = 
+        private static readonly DateTimeOffset Now =
             new(2026, 10, 10, 15, 0, 0, TimeSpan.Zero);
 
         private readonly Mock<IInvoiceRepository> _invoiceRepo = new();
@@ -42,7 +42,7 @@ namespace ECommerce.UnitTests.Services
                 .Returns(new byte[] { 0x25, 0x50, 0x44, 0x46 });
 
             _sut = new InvoiceService(
-                _uowMock.Object, _pdf.Object, _storage.Object, _mapper, 
+                _uowMock.Object, _pdf.Object, _storage.Object, _mapper,
                 new FixedTimeProvider(Now), new Mock<ILogger<InvoiceService>>().Object);
         }
 
@@ -196,7 +196,7 @@ namespace ECommerce.UnitTests.Services
             var invoice = Invoice.Create(PaidOrder(), 1, Now.UtcDateTime);
             _invoiceRepo.Setup(r => r.GetByIdAsync(invoice.Id)).ReturnsAsync(invoice);
             _storage.Setup(s => s.ReadAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((byte[]?) null);
+                .ReturnsAsync((byte[]?)null);
 
             var result = await _sut.DownloadAsync(invoice.Id);
 

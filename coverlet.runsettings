@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat code coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+
+          <!-- Only our assemblies; test assemblies are excluded by default -->
+          <Include>[ECommerce.*]*</Include>
+          <Exclude>[ECommerce.TestHelpers]*</Exclude>
+
+          <!-- Both migration folders: Migrations/ and Persistence/Migrations/ -->
+          <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
+
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+
+          <!-- DTO auto-properties would inflate the number without testing anything -->
+          <SkipAutoProps>true</SkipAutoProps>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

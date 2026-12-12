@@ -6,6 +6,10 @@ import {
     type ShipmentResponse} from "../api/shipments";
 import { showToast } from "./toast";
 import { showConfirmModal } from "./modal";
+import { ApiError } from "../api/client";
+import { OrderStatus } from "../api/orders";
+import { escHtml } from '../utils/format';
+
 
 export interface ShipmentPanelOptions {
     orderId: string;
@@ -23,15 +27,22 @@ export async function renderShipmentSection(
     try {
     const { data: shipment } = await shipmentsApi.getByOrder(opts.orderId);
     container.innerHTML = renderExisting(shipment); 
-    bindExistinEvents(container, shipment, opts);
-    } catch {
-        if (opts.orderStatus === 4) {
-            container.innerHTML = renderCreateForm(opts.orderId);
-            bindCreateFormEvents(container, opts);
-            //
+    bindExistingEvents(container, shipment, opts);
+    } catch (err) {
+        if (!(err instanceof ApiError && err.status === 404)) {
+          container.innerHTML =
+            `<div class="alert alert-danger small py-2 mb-0">
+                   ${escHtml((err as Error).message)}
+                 </div>`;
+          return;
+        }
+
+        if (opts.orderStatus === OrderStatus.Packed) {
+          container.innerHTML = renderCreateForm(opts.orderId);
+          bindCreateFormEvents(container, opts);
         } else {
-            container.innerHTML =
-                '<p class="text-muted small mb-0">No shipment recorded yet.</p>';
+          container.innerHTML = 
+            '<p class="text-muted small mb-0">No shipment recorded yet.</p>';
         }
     }
 }
@@ -167,7 +178,7 @@ function renderCreateForm(orderId: string): string {
     </button>`;
 }
 
-function bindExistinEvents(
+function bindExistingEvents(
     container: HTMLElement,
     shipment: ShipmentResponse,
     opts: ShipmentPanelOptions
@@ -274,11 +285,4 @@ function bindCreateFormEvents(
         btn.textContent = 'Create Shipment';
       }
     });
-}
-
-function escHtml(str: string): string {
-    return str
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
 }

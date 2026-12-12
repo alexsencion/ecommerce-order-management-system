@@ -30,7 +30,7 @@ namespace ECommerce.UnitTests.Domain
         [InlineData("  ", "TRACK123")]
         public void Create_EmptyCarrier_Throws(string carrier, string tracking)
         {
-           var act = () => Shipment.Create(Guid.NewGuid(), carrier, tracking);
+            var act = () => Shipment.Create(Guid.NewGuid(), carrier, tracking);
             act.Should().Throw<ArgumentException>()
                 .WithMessage("*Carrier*");
         }

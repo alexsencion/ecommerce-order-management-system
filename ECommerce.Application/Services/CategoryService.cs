@@ -36,7 +36,7 @@ namespace ECommerce.Application.Services
             await _uow.Categories.AddAsync(category);
             await _uow.SaveChangesAsync();
 
-            _logger.LogInformation("Category created: {CategoryId} ({Slug})", 
+            _logger.LogInformation("Category created: {CategoryId} ({Slug})",
                 category.Id, category.Slug);
 
             return Result<CategoryResponse>.Created(_mapper.Map<CategoryResponse>(category));
@@ -81,7 +81,7 @@ namespace ECommerce.Application.Services
             if (category == null)
                 return Result<CategoryResponse>.NotFound($"Category {id} not found.");
 
-            var slugChanged = !string.Equals(category.Slug, 
+            var slugChanged = !string.Equals(category.Slug,
                 request.Slug.ToLower().Trim(), StringComparison.Ordinal);
 
             if (slugChanged && await _uow.Categories.SlugExistsAsync(request.Slug))

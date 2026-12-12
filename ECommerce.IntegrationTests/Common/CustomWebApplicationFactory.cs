@@ -37,9 +37,9 @@ namespace ECommerce.IntegrationTests.Common
                     options.UseSqlite(_connection);
                 });
 
-               var stripeDescriptor = services.SingleOrDefault(
-                   d => d.ServiceType == typeof(IStripeService));
-                if (stripeDescriptor != null) 
+                var stripeDescriptor = services.SingleOrDefault(
+                    d => d.ServiceType == typeof(IStripeService));
+                if (stripeDescriptor != null)
                     services.Remove(stripeDescriptor);
 
                 services.AddScoped<IStripeService, FakeStripeService>();
@@ -50,7 +50,7 @@ namespace ECommerce.IntegrationTests.Common
                     services.Remove(storageDescriptor);
 
                 services.AddSingleton<IFileStorage, InMemoryFileStorage>();
-                  
+
                 var sp = services.BuildServiceProvider();
                 using var scope = sp.CreateScope();
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();

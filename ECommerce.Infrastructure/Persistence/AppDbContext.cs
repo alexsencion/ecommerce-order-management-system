@@ -34,7 +34,7 @@ namespace ECommerce.Infrastructure.Persistence
         {
             foreach (var entry in ChangeTracker.Entries<Domain.Common.BaseEntity>())
             {
-                if (entry.State ==  EntityState.Modified)
+                if (entry.State == EntityState.Modified)
                     entry.Entity.UpdatedAt = DateTime.UtcNow;
             }
             return base.SaveChangesAsync(cancellationToken);

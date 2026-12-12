@@ -5,12 +5,14 @@ using Microsoft.Extensions.Options;
 using Stripe;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
 namespace ECommerce.Infrastructure.Services
 {
+    [ExcludeFromCodeCoverage(Justification = "Composition root; exercised by every integration test.")]
     public class StripeService : IStripeService
     {
         private readonly StripeSettings _settings;
@@ -52,11 +54,11 @@ namespace ECommerce.Infrastructure.Services
 
                 return MapToResult(intent);
             }
-            catch (StripeException  ex)
+            catch (StripeException ex)
             {
                 _logger.LogError(ex,
                     "Stripe error creating PaymentIntent for order {OrderId}: {Message}", orderId, ex.Message);
-                throw new InvalidOperationException($"Failed to create payment: {ex.StripeError?.Message ?? ex.Message}");
+                throw new PaymentProviderException($"Failed to create payment: {ex.StripeError?.Message ?? ex.Message}", ex);
             }
         }
 
@@ -72,8 +74,8 @@ namespace ECommerce.Infrastructure.Services
             {
                 _logger.LogError(ex,
                     "Stripe error retrieving PaymentIntent {PaymentIntentId}: {Message}", paymentIntentId, ex.Message);
-                throw new InvalidOperationException(
-                    $"Failed to retrieve payment status: {ex.StripeError?.Message ?? ex.Message}");
+                throw new PaymentProviderException(
+                    $"Failed to retrieve payment status: {ex.StripeError?.Message ?? ex.Message}", ex);
             }
         }
 

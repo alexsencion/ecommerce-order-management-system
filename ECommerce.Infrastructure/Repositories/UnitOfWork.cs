@@ -28,7 +28,7 @@ namespace ECommerce.Infrastructure.Repositories
                           IProductRepository products,
                           IOrderRepository orders,
                           ICategoryRepository categories,
-                          IInvoiceRepository invoices) 
+                          IInvoiceRepository invoices)
         {
             _context = context;
             Customers = customers;

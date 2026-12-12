@@ -128,7 +128,7 @@ namespace ECommerce.UnitTests.Services
             var order = ConfirmedOrderWithId(orderId);
             var payment = new PaymentBuilder()
                 .WithOrderId(orderId)
-                .AsSucceeded() 
+                .AsSucceeded()
                 .Build();
 
             _orderRepoMock.Setup(r => r.GetWithDetailsAsync(orderId)).ReturnsAsync(order);

@@ -5,6 +5,7 @@ using ECommerce.Application.Services;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Enums;
 using ECommerce.Domain.Interfaces.Repositories;
+using ECommerce.Domain.Queries;
 using ECommerce.TestHelpers.Builders;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
@@ -51,6 +52,55 @@ namespace ECommerce.UnitTests.Services
                 Country = "DO"
             }
         };
+
+        private static PagedResult<Order> EmptyPage() => new(new List<Order>(), 0);
+
+        [Fact]
+        public async Task GetAllAsync_DateRange_PassesInclusiveUtcBoundsToRepository()
+        {
+            OrderSearchCriteria? captured = null;
+            _orderRepoMock.Setup(r => r.SearchAsync(It.IsAny<OrderSearchCriteria>()))
+                           .Callback<OrderSearchCriteria>(c => captured = c)
+                           .ReturnsAsync(EmptyPage());
+
+            var result = await _sut.GetAllAsync(new OrderQueryParams
+            {
+                From = new DateOnly(2026, 11, 1),
+                To = new DateOnly(2026, 11, 3),
+            });
+
+            result.IsSuccess.Should().BeTrue();
+            captured!.CreatedFromUtc.Should().Be(new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc));
+            captured.CreatedToUtcExclusive.Should().Be(new DateTime(2026, 11, 4, 0, 0, 0, DateTimeKind.Utc));
+        }
+
+        [Fact]
+        public async Task GetAllAsync_FromAfterTo_Returns400WithoutQuerying()
+        {
+            var result = await _sut.GetAllAsync(new OrderQueryParams
+            {
+                From = new DateOnly(2026, 11, 5),
+                To = new DateOnly(2026, 11, 1),
+            });
+
+            result.StatusCode.Should().Be(400);
+            _orderRepoMock.Verify(r => r.SearchAsync(It.IsAny<OrderSearchCriteria>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_OutOfRangePaging_IsClamped()
+        {
+            OrderSearchCriteria? captured = null;
+            _orderRepoMock.Setup(r => r.SearchAsync(It.IsAny<OrderSearchCriteria>()))
+                          .Callback<OrderSearchCriteria>(c => captured = c)
+                          .ReturnsAsync(EmptyPage());
+
+            var result = await _sut.GetAllAsync(new OrderQueryParams { Page = 0, PageSize = 500 });
+
+            captured!.Page.Should().Be(1);
+            captured.PageSize.Should().Be(50);
+            result.Value!.Page.Should().Be(1);
+        }
 
         [Fact]
         public async Task GetByIdAsync_ExistingOrder_ReturnsSuccess()
@@ -233,6 +283,26 @@ namespace ECommerce.UnitTests.Services
 
             product.StockQuantity.Should().Be(90);
             product.ReservedQuantity.Should().Be(0);
+        }
+
+        [Theory]
+        [InlineData(OrderStatus.Confirmed, OrderStatus.Processing)]
+        [InlineData(OrderStatus.Packed, OrderStatus.Shipped)]
+        [InlineData(OrderStatus.Shipped, OrderStatus.Delivered)]
+        public async Task UpdateStatusAsync_SystemManagedStatus_ReturnsFailureAndChangesNothing(
+            OrderStatus from, OrderStatus to)
+        {
+            var order = new OrderBuilder().WithStatus(from).Build();
+            order.Customer = new CustomerBuilder().Build();
+            _orderRepoMock.Setup(r => r.GetWithDetailsAsync(order.Id)).ReturnsAsync(order);
+
+            var result = await _sut.UpdateStatusAsync(order.Id,
+                new UpdateOrderStatusRequest { NewStatus = to });
+
+            result.StatusCode.Should().Be(400);
+            result.Error.Should().Contain("automatically");
+            order.Status.Should().Be(from);
+            _uowMock.Verify(u => u.BeginTransactionAsync(), Times.Never);
         }
 
         [Fact]
