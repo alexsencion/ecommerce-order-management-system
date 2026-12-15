@@ -1,0 +1,19 @@
+# Build output and tooling
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+.git/
+.vs/
+.idea/
+TestResults/
+coverage-report/
+
+# Secrets - must never enter an image layer
+.env
+**/appsettings.*.json
+!**/appsettings.json
+**/*.pfx
+
+# Runtime output
+**/storage/
