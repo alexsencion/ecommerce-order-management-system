@@ -1,4 +1,5 @@
 ﻿using ECommerce.Application.DTOs.Request;
+using ECommerce.UnitTests.Validators;
 using FluentValidation;
 using System;
 using System.Collections.Generic;
@@ -24,8 +25,8 @@ namespace ECommerce.Application.Validators
                 .LessThan(1_000_000);
 
             RuleFor(x => x.ImageUrl)
-                .Must(url => Uri.TryCreate(url, UriKind.Absolute, out _))
-                .WithMessage("Image URL must be a valid absolute URL.")
+                .Must(UrlRules.IsHttpUrl)
+                .WithMessage("Image URL must be an absolute http or https URL.")
                 .When(x => !string.IsNullOrWhiteSpace(x.ImageUrl));
         }
     }
