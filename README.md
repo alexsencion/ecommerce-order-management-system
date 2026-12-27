@@ -1,4 +1,5 @@
 # E-Commerce Order Management System
+[![CI](https://github.com/alexsencion/ecommerce-order-management-system/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/alexsencion/ecommerce-order-management-system/actions/workflows/ci.yml)
 
 ## Testing & coverage
 
@@ -35,3 +36,16 @@ Test card: `4242 4242 4242 4242`.
 to `API_PROXY_TARGET` (default: the Docker API on port 5000).
 
 `docker compose down` keeps data; `docker compose down -v` deletes the database and invoice volumes.
+
+## Continuous integration
+
+Every pull request and push to `develop` and `main` runs `.github/workflows/ci.yml`:
+
+| Job | What it checks |
+|---|---|
+| Backend | API builds with warnings as errors; all tests pass; line coverage >= 90% (`scripts/coverage.ps1`) |
+| Frontend | TypeScript type-check and Vite production build |
+| Docker | Full stack starts healthy via `docker compose up --wait`; `scripts/smoke.ps1` passes |
+
+All three are required to merge into `develop` and `main`. Coverage results appear in each run's
+summary, and the full HTML report is attached to the run as an artifact.
