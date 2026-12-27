@@ -83,5 +83,25 @@ namespace ECommerce.UnitTests.Validators
             var result = await _validator.ValidateAsync(req);
             result.Errors.Should().NotContain(e => e.PropertyName == "ImageUrl");
         }
+
+        [Theory]
+        [InlineData("/images/widget.png")]
+        [InlineData("images/widget.png")]
+        [InlineData("ftp:/cdn.example.com/a.png")]
+        [InlineData("file:///etc/password")]
+        public async Task NonHttpImageUrl_Fails(string url)
+        {
+            var req = ValidRequest(); req.ImageUrl = url;
+            (await _validator.ValidateAsync(req)).Errors.Should().Contain(e => e.PropertyName == "ImageUrl");
+        }
+
+        [Theory]
+        [InlineData("https://cdn.example.com/a.png")]
+        [InlineData("http://localhost:8000/a.png")]
+        public async Task HttpImageUrl_Passes(string url)
+        {
+            var req = ValidRequest(); req.ImageUrl = url;
+            (await _validator.ValidateAsync(req)).IsValid.Should().BeTrue();
+        }
     }
 }
