@@ -47,6 +47,7 @@ try {
             --configuration Release `
             --settings $settings `
             --collect 'XPlat Code Coverage' `
+            --logger 'trx' `
             --results-directory $results
         if ($LASTEXITCODE -ne 0) { throw "Tests failed in $project." }
     }
