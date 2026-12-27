@@ -15,6 +15,7 @@ import { openPaymentModal } from '../components/paymentModal';
 import { renderShipmentSection } from '../components/shipmentPanel';
 import { renderInvoiceSection } from '../components/invoiceSection';
 import { escHtml } from '../utils/format';
+import { ApiError } from '../api/client';
 
 // ── State ──────────────────────────────────────────────────────────────────
 let currentPage         = 1;
@@ -162,7 +163,6 @@ function renderOrderDetail(
   o: OrderResponse,
   paymentStatus: PaymentStatus | null
 ): string {
-  console.log('Order status:', o.status, 'Payment status:', paymentStatus);
   const allowed   = ALLOWED_TRANSITIONS[o.status];
   const canCancel = allowed.includes(OrderStatus.Cancelled);
 
@@ -183,7 +183,7 @@ function renderOrderDetail(
     : '';
 
   // Payment status badge — show only if order is Confirmed
-  const paymentBadge = o.status === OrderStatus.Confirmed && paymentStatus !== null
+  const paymentBadge = paymentStatus !== null
     ? `<span class="badge ${paymentBadgeClass(paymentStatus)} ms-2">
         ${PAYMENT_STATUS_LABELS[paymentStatus]}
        </span>`
@@ -511,12 +511,9 @@ async function openPanel(orderId: string): Promise<void> {
   document.getElementById('panel-overlay')!.classList.remove('d-none');
 
   try {
-    // console.log('Opening panel for order:', orderId);
     const { data: order } = await ordersApi.getById(orderId);
-    // console.log('Order fetched:', order);
     
-    const paymentStatus = await fetchPaymentStatusSafely(orderId);
-    // console.log('Final paymentStatus:', paymentStatus);
+    const paymentStatus = await fetchPaymentStatus(orderId);
 
     content.innerHTML = renderOrderDetail(order, paymentStatus);
     bindPanelEvents();
@@ -542,15 +539,13 @@ async function openPanel(orderId: string): Promise<void> {
   }
 }
 
-async function fetchPaymentStatusSafely(orderId: string): Promise<PaymentStatus | null> {
+async function fetchPaymentStatus(orderId: string): Promise<PaymentStatus | null> {
   try {
-    // console.log('Fetching payment for order:', orderId);
     const { data: payment } = await paymentsApi.getByOrder(orderId);
-    // console.log('Payment fetched successfully:', payment);
     return payment.status;
-  } catch (err: any) {
-    // Payment may not exist yet — that's fine
-    return null;
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return null;
+    throw err;
   }
 }
 

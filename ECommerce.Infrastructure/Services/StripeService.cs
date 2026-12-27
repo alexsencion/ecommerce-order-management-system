@@ -83,7 +83,7 @@ namespace ECommerce.Infrastructure.Services
         {
             try
             {
-                var stripeEvent = EventUtility.ConstructEvent(payload, signature, _settings.WebhookSecret);
+                var stripeEvent = EventUtility.ConstructEvent(payload, signature, _settings.WebhookSecret, throwOnApiVersionMismatch: false);
 
                 var result = new StripeWebhookResult
                 {

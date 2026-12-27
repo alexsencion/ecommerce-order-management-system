@@ -1,35 +1,76 @@
+name: ecommerce-oms
+
 services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "1433:1433"   # SSMS / Azure Data Studio from the host
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
   api:
     build:
       context: .
       dockerfile: Dockerfile
+    image: ecommerce-oms-api:local
     ports:
-      - "5000:8080"
+      - "5000:8080"   # direct access for Swagger and Postman
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Server=sqlserver;Database=ECommerceDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True
-      - JwtSettings__Secret=${JWT_SECRET}
-      - JwtSettings__Issuer=ECommerceAPI
-      - JwtSettings__Audience=ECommerceClient
-      - JwtSettings__ExpiryMinutes=60
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqlserver;Database=ECommerceDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+      Database__MigrateOnStartup: "true"
+      StripeSettings__PublishableKey: ${STRIPE_PUBLISHABLE_KEY:-}
+      StripeSettings__SecretKey: ${STRIPE_SECRET_KEY:-}
+      StripeSettings__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
+    volumes:
+      - invoices:/app/storage
     depends_on:
       sqlserver:
         condition: service_healthy
-
-  sqlserver:
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    environment:
-      - ACCEPT_EULA=Y
-      - SA_PASSWORD=${SA_PASSWORD}
-    ports:
-      - "1433:1433"
-    volumes:
-      - sqldata:/var/opt/mssql
     healthcheck:
-      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${SA_PASSWORD}", "-Q", "SELECT 1"]
+      # No curl in the ASP.NET image: bash's /dev/tcp sends a raw HTTP request instead
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
       interval: 10s
-      retries: 10
-      start_period: 30s
+      timeout: 5s
+      retries: 12
+      start_period: 40s   # migrations run before Kestrel starts listening
+
+  web:
+    build:
+      context: ./ECommerce.Web
+    image: ecommerce-oms-web:local
+    ports:
+      - "8080:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Optional: forwards Stripe test-mode webhooks to the API.
+  # Start with: docker compose --profile stripe up -d
+  stripe:
+    image: stripe/stripe-cli:latest
+    profiles: ["stripe"]
+    command:
+      - listen
+      - --forward-to
+      - http://api:8080/api/payments/webhook
+      - --events
+      - payment_intent.succeeded,payment_intent.payment_failed,payment_intent.canceled
+    environment:
+      STRIPE_API_KEY: ${STRIPE_SECRET_KEY:-}
+    depends_on:
+      api:
+        condition: service_healthy
 
 volumes:
   sqldata:
+  invoices:
